@@ -4,20 +4,14 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { PortfolioData, defaultPortfolioData } from "@/types/portfolio";
 import { saveToLocalStorage, getFromLocalStorage } from "@/lib/utils";
 
-const STORAGE_KEY = "framecv_portfolio_data";
+const STORAGE_KEY = "framecv_portfolio_data_v2";
 
 interface PortfolioContextType {
     data: PortfolioData;
-    updatePersonalInfo: (info: Partial<PortfolioData["personalInfo"]>) => void;
-    updateSkills: (skills: PortfolioData["skills"]) => void;
-    updateProjects: (projects: PortfolioData["projects"]) => void;
-    updateExperiences: (experiences: PortfolioData["experiences"]) => void;
-    updateEducation: (education: PortfolioData["education"]) => void;
-    updateAchievements: (achievements: PortfolioData["achievements"]) => void;
-    updateContact: (contact: Partial<PortfolioData["contact"]>) => void;
+    updateData: (newData: Partial<PortfolioData>) => void;
+    updateSection: <K extends keyof PortfolioData["sections"]>(section: K, value: PortfolioData["sections"][K]) => void;
     updateSettings: (settings: Partial<PortfolioData["settings"]>) => void;
     resetData: () => void;
-    loadFromParsedData: (parsedData: Partial<PortfolioData>) => void;
 }
 
 const PortfolioContext = createContext<PortfolioContextType | undefined>(undefined);
@@ -29,7 +23,12 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const savedData = getFromLocalStorage<PortfolioData>(STORAGE_KEY);
         if (savedData) {
-            setData(savedData);
+            // Merge saved data with default data to ensure new fields are present
+            setData((prev) => ({
+                ...prev,
+                ...savedData,
+                sections: { ...prev.sections, ...savedData.sections }
+            }));
         }
     }, []);
 
@@ -38,37 +37,20 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         saveToLocalStorage(STORAGE_KEY, data);
     }, [data]);
 
-    const updatePersonalInfo = (info: Partial<PortfolioData["personalInfo"]>) => {
+    const updateData = (newData: Partial<PortfolioData>) => {
+        setData((prev) => ({ ...prev, ...newData }));
+    };
+
+    const updateSection = <K extends keyof PortfolioData["sections"]>(
+        section: K,
+        value: PortfolioData["sections"][K]
+    ) => {
         setData((prev) => ({
             ...prev,
-            personalInfo: { ...prev.personalInfo, ...info },
-        }));
-    };
-
-    const updateSkills = (skills: PortfolioData["skills"]) => {
-        setData((prev) => ({ ...prev, skills }));
-    };
-
-    const updateProjects = (projects: PortfolioData["projects"]) => {
-        setData((prev) => ({ ...prev, projects }));
-    };
-
-    const updateExperiences = (experiences: PortfolioData["experiences"]) => {
-        setData((prev) => ({ ...prev, experiences }));
-    };
-
-    const updateEducation = (education: PortfolioData["education"]) => {
-        setData((prev) => ({ ...prev, education }));
-    };
-
-    const updateAchievements = (achievements: PortfolioData["achievements"]) => {
-        setData((prev) => ({ ...prev, achievements }));
-    };
-
-    const updateContact = (contact: Partial<PortfolioData["contact"]>) => {
-        setData((prev) => ({
-            ...prev,
-            contact: { ...prev.contact, ...contact },
+            sections: {
+                ...prev.sections,
+                [section]: value,
+            },
         }));
     };
 
@@ -83,24 +65,14 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         setData(defaultPortfolioData);
     };
 
-    const loadFromParsedData = (parsedData: Partial<PortfolioData>) => {
-        setData((prev) => ({ ...prev, ...parsedData }));
-    };
-
     return (
         <PortfolioContext.Provider
             value={{
                 data,
-                updatePersonalInfo,
-                updateSkills,
-                updateProjects,
-                updateExperiences,
-                updateEducation,
-                updateAchievements,
-                updateContact,
+                updateData,
+                updateSection,
                 updateSettings,
                 resetData,
-                loadFromParsedData,
             }}
         >
             {children}

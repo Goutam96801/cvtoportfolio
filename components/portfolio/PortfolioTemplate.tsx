@@ -1,197 +1,127 @@
 "use client";
 
-import { PortfolioData } from "@/types/portfolio";
-import { Mail, Phone, Linkedin, Github, Twitter, Globe, MapPin, ExternalLink } from "lucide-react";
+import { usePortfolio } from "@/context/PortfolioContext";
+import { Github, Linkedin, Mail, MapPin, Globe } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 
-interface PortfolioTemplateProps {
-    data: PortfolioData;
-}
+export default function PortfolioTemplate() {
+    const { data } = usePortfolio();
 
-export default function PortfolioTemplate({ data }: PortfolioTemplateProps) {
-    const { personalInfo, skills, projects, experiences, education, achievements, contact, settings } = data;
+    // Safety check just in case
+    if (!data) return <div>Loading...</div>;
+
+    const { settings, sections } = data;
 
     return (
-        <div className={`min-h-screen ${settings.theme === "dark" ? "dark bg-gray-900 text-white" : "bg-white text-gray-900"}`}>
-            <div className="max-w-5xl mx-auto p-8">
-                {/* Personal Info Section */}
-                {settings.sectionsVisibility.personalInfo && (
-                    <section className="mb-16 text-center">
-                        {personalInfo.profileImage && (
-                            <img
-                                src={personalInfo.profileImage}
-                                alt={personalInfo.name}
-                                className="w-32 h-32 rounded-full mx-auto mb-6 object-cover border-4 border-primary-500"
-                            />
-                        )}
-                        <h1 className="text-5xl font-bold mb-2">{personalInfo.name || "Your Name"}</h1>
-                        <p className="text-2xl text-primary-600 dark:text-primary-400 mb-4">{personalInfo.title || "Your Title"}</p>
-                        {personalInfo.location && (
-                            <p className="flex items-center justify-center gap-2 text-gray-600 dark:text-gray-400 mb-4">
-                                <MapPin className="w-4 h-4" />
-                                {personalInfo.location}
-                            </p>
-                        )}
-                        <p className="text-lg text-gray-700 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                            {personalInfo.bio || "Your bio goes here..."}
-                        </p>
-                    </section>
-                )}
+        <div className="min-h-screen bg-black text-white font-sans selection:bg-white/20">
+            {/* Navigation Mockup inside Preview */}
+            <nav className="flex items-center justify-center p-6 mb-12">
+                <div className="bg-zinc-900/80 backdrop-blur-md px-6 py-3 rounded-full flex items-center gap-8 text-sm font-medium border border-zinc-800">
+                    <div className="w-8 h-8 rounded-full bg-zinc-300 flex items-center justify-center text-black font-bold">
+                        {settings.name ? settings.name.charAt(0) : "U"}
+                    </div>
+                    <Link href="#home" className="hover:text-zinc-300 transition-colors">Home</Link>
+                    <Link href="#about" className="hover:text-zinc-300 transition-colors">About</Link>
+                    <Link href="#projects" className="hover:text-zinc-300 transition-colors">Projects</Link>
+                    <Link href="#experience" className="hover:text-zinc-300 transition-colors">Experience</Link>
+                    <Link href="#education" className="hover:text-zinc-300 transition-colors">Education</Link>
+                    <Link href="#contact" className="hover:text-zinc-300 transition-colors">Contact</Link>
+                </div>
+            </nav>
 
-                {/* Contact Section */}
-                {settings.sectionsVisibility.contact && (
-                    <section className="mb-16">
-                        <div className="flex flex-wrap justify-center gap-6">
-                            {contact.email && (
-                                <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                                    <Mail className="w-5 h-5" />
-                                    <span>{contact.email}</span>
-                                </a>
-                            )}
-                            {contact.phone && (
-                                <a href={`tel:${contact.phone}`} className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                                    <Phone className="w-5 h-5" />
-                                    <span>{contact.phone}</span>
-                                </a>
-                            )}
-                            {contact.linkedin && (
-                                <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                                    <Linkedin className="w-5 h-5" />
-                                    <span>LinkedIn</span>
-                                </a>
-                            )}
-                            {contact.github && (
-                                <a href={contact.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                                    <Github className="w-5 h-5" />
-                                    <span>GitHub</span>
-                                </a>
-                            )}
-                            {contact.twitter && (
-                                <a href={contact.twitter} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                                    <Twitter className="w-5 h-5" />
-                                    <span>Twitter</span>
-                                </a>
-                            )}
-                            {contact.website && (
-                                <a href={contact.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                                    <Globe className="w-5 h-5" />
-                                    <span>Website</span>
-                                </a>
-                            )}
+            <main className="container mx-auto px-6 max-w-5xl">
+                {/* Hero Section */}
+                {sections.hero.enabled && (
+                    <section id="home" className="py-20 flex flex-col md:flex-row items-center gap-12 md:gap-20">
+                        <div className="flex-shrink-0 relative">
+                            <div className="w-64 h-64 md:w-80 md:h-80 rounded-full border-4 border-zinc-800 bg-zinc-900 overflow-hidden relative z-10">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={settings.profileImage}
+                                    alt={settings.name}
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                            {/* Decorative circle */}
+                            <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/20 to-purple-500/20 rounded-full blur-3xl -z-10 scale-110"></div>
+                        </div>
+
+                        <div className="text-center md:text-left space-y-6">
+                            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+                                Hey, I&apos;m {settings.name}
+                            </h1>
+                            <h2 className="text-xl md:text-2xl text-zinc-400 font-light">
+                                {settings.title} • {settings.location}
+                            </h2>
+
+                            <div className="flex flex-wrap gap-3 justify-center md:justify-start pt-2">
+                                {sections.hero.ctaButtons.map((btn, idx) => (
+                                    <a
+                                        key={idx}
+                                        href={btn.url}
+                                        className={cn(
+                                            "px-6 py-2.5 rounded-lg transition-colors font-medium text-sm",
+                                            idx === 0
+                                                ? "bg-zinc-800 hover:bg-zinc-700 border border-zinc-700"
+                                                : "bg-transparent hover:bg-zinc-900 border border-zinc-700"
+                                        )}
+                                    >
+                                        {btn.text}
+                                    </a>
+                                ))}
+                            </div>
+
+                            <p className="text-lg text-zinc-500 max-w-xl leading-relaxed">
+                                {settings.summary}
+                            </p>
                         </div>
                     </section>
                 )}
 
                 {/* Skills Section */}
-                {settings.sectionsVisibility.skills && skills.length > 0 && (
-                    <section className="mb-16">
-                        <h2 className="text-3xl font-bold mb-6 border-b-2 border-primary-500 pb-2">Skills</h2>
+                {sections.about.enabled && sections.about.skills.enabled && (
+                    <section id="skills" className="py-20 border-t border-zinc-900">
+                        <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
+                            <span className="w-8 h-1 bg-white rounded-full"></span>
+                            {sections.about.skills.title}
+                        </h3>
                         <div className="flex flex-wrap gap-3">
-                            {skills.map((skill) => (
-                                <span
-                                    key={skill.id}
-                                    className="px-4 py-2 bg-primary-100 dark:bg-primary-900/30 text-primary-900 dark:text-primary-100 rounded-full font-medium"
-                                >
-                                    {skill.name}
+                            {sections.about.skills.items.map((skill, idx) => (
+                                <span key={idx} className="px-4 py-2 bg-zinc-900/50 border border-zinc-800 rounded-lg text-zinc-300 text-sm">
+                                    {skill}
                                 </span>
                             ))}
                         </div>
                     </section>
                 )}
 
-                {/* Projects Section */}
-                {settings.sectionsVisibility.projects && projects.length > 0 && (
-                    <section className="mb-16">
-                        <h2 className="text-3xl font-bold mb-6 border-b-2 border-primary-500 pb-2">Projects</h2>
-                        <div className="grid md:grid-cols-2 gap-6">
-                            {projects.map((project) => (
-                                <div key={project.id} className="border border-gray-300 dark:border-gray-700 rounded-lg p-6 hover:shadow-lg transition-shadow">
-                                    <h3 className="text-xl font-bold mb-2">{project.title}</h3>
-                                    <p className="text-gray-600 dark:text-gray-400 mb-4">{project.description}</p>
-                                    {project.techStack.length > 0 && (
-                                        <div className="flex flex-wrap gap-2 mb-4">
-                                            {project.techStack.map((tech, idx) => (
-                                                <span key={idx} className="text-sm px-3 py-1 bg-gray-200 dark:bg-gray-800 rounded-full">
-                                                    {tech}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-                                    <div className="flex gap-4">
-                                        {project.liveUrl && (
-                                            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary-600 dark:text-primary-400 hover:underline">
-                                                <ExternalLink className="w-4 h-4" />
-                                                Live
-                                            </a>
-                                        )}
-                                        {project.githubUrl && (
-                                            <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary-600 dark:text-primary-400 hover:underline">
-                                                <Github className="w-4 h-4" />
-                                                Code
-                                            </a>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-                )}
-
                 {/* Experience Section */}
-                {settings.sectionsVisibility.experience && experiences.length > 0 && (
-                    <section className="mb-16">
-                        <h2 className="text-3xl font-bold mb-6 border-b-2 border-primary-500 pb-2">Work Experience</h2>
-                        <div className="space-y-6">
-                            {experiences.map((exp) => (
-                                <div key={exp.id} className="border-l-4 border-primary-500 pl-6">
-                                    <h3 className="text-xl font-bold">{exp.position}</h3>
-                                    <p className="text-lg text-primary-600 dark:text-primary-400">{exp.company}</p>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                                        {exp.startDate} - {exp.current ? "Present" : exp.endDate}
-                                    </p>
-                                    <p className="text-gray-700 dark:text-gray-300">{exp.description}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-                )}
-
-                {/* Education Section */}
-                {settings.sectionsVisibility.education && education.length > 0 && (
-                    <section className="mb-16">
-                        <h2 className="text-3xl font-bold mb-6 border-b-2 border-primary-500 pb-2">Education</h2>
-                        <div className="space-y-6">
-                            {education.map((edu) => (
-                                <div key={edu.id} className="border-l-4 border-primary-500 pl-6">
-                                    <h3 className="text-xl font-bold">{edu.degree}</h3>
-                                    <p className="text-lg text-primary-600 dark:text-primary-400">{edu.institution}</p>
-                                    {edu.field && <p className="text-gray-700 dark:text-gray-300">{edu.field}</p>}
-                                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                                        {edu.startDate} - {edu.current ? "Present" : edu.endDate}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-                )}
-
-                {/* Achievements Section */}
-                {settings.sectionsVisibility.achievements && achievements.length > 0 && (
-                    <section className="mb-16">
-                        <h2 className="text-3xl font-bold mb-6 border-b-2 border-primary-500 pb-2">Achievements</h2>
-                        <ul className="space-y-3">
-                            {achievements.map((achievement) => (
-                                <li key={achievement.id} className="flex items-start gap-3">
-                                    <span className="text-primary-500 mt-1">•</span>
-                                    <div>
-                                        <h3 className="font-semibold">{achievement.title}</h3>
-                                        {achievement.description && <p className="text-gray-600 dark:text-gray-400">{achievement.description}</p>}
+                {sections.experience.enabled && (
+                    <section id="experience" className="py-20 border-t border-zinc-900">
+                        <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
+                            <span className="w-8 h-1 bg-white rounded-full"></span>
+                            {sections.experience.title}
+                        </h3>
+                        <div className="space-y-8">
+                            {sections.experience.items.map((exp) => (
+                                <div key={exp.id} className="group relative pl-8 border-l border-zinc-800 hover:border-zinc-700 transition-colors">
+                                    <span className="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-zinc-800 group-hover:bg-white transition-colors"></span>
+                                    <div className="space-y-2">
+                                        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                                            <h4 className="text-xl font-semibold">{exp.position}</h4>
+                                            <span className="text-sm text-zinc-500 font-mono">{exp.period}</span>
+                                        </div>
+                                        <p className="text-zinc-400">{exp.company}</p>
+                                        <p className="text-zinc-500 text-sm leading-relaxed">{exp.description}</p>
                                     </div>
-                                </li>
+                                </div>
                             ))}
-                        </ul>
+                        </div>
                     </section>
                 )}
-            </div>
+
+            </main>
         </div>
     );
 }
